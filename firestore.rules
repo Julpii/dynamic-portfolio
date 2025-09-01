@@ -1,0 +1,38 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users collection - private user data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Portfolios collection - public read, owner write
+    match /portfolios/{userId} {
+      allow read: if true; // Publicly readable for portfolio sharing
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Projects collection - owner read/write, public read for portfolio display
+    match /projects/{projectId} {
+      // Allow read if project is public OR user is the owner
+      allow read: if resource.data.public == true || 
+                   (request.auth != null && request.auth.uid == resource.data.userId);
+      
+      // Allow write only by owner
+      allow write: if request.auth != null && request.auth.uid == resource.data.userId;
+      
+      // Additional validation for create operations
+      allow create: if request.auth != null && 
+                     request.auth.uid == request.resource.data.userId &&
+                     request.resource.data.title is string &&
+                     request.resource.data.title.size() > 0 &&
+                     request.resource.data.title.size() < 100;
+    }
+    
+    // Add public read access for projects when viewing other portfolios
+    match /publicProjects/{projectId} {
+      allow read: if true;
+    }
+  }
+}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test HTML PDF Generation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            padding: 12px 24px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Test HTML PDF Generation</h1>
+        <p>Click the button below to test HTML to PDF conversion:</p>
+        
+        <button onclick="generatePDF()">Generate Test PDF</button>
+        
+        <div class="result" id="result">
+            PDF generation status will appear here...
+        </div>
+    </div>
+
+    <script>
+        function generatePDF() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Generating PDF...';
+            
+            // Create test content
+            const content = `
+                <div style="font-family: Arial, sans-serif; padding: 40px; background-color: #111827; color: white;">
+                    <h1 style="text-align: center; font-size: 28px;">John Doe</h1>
+                    <h2 style="text-align: center; color: #a78bfa; font-size: 18px;">Full Stack Developer</h2>
+                    
+                    <div style="margin: 20px 0;">
+                        <h3 style="color: #a78bfa; border-bottom: 2px solid #a78bfa; padding-bottom: 8px;">ABOUT ME</h3>
+                        <p>Passionate full stack developer with expertise in React, Node.js, and modern web technologies.</p>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h3 style="color: #a78bfa; border-bottom: 2px solid #a78bfa; padding-bottom: 8px;">SKILLS</h3>
+                        <div style="background: #1f2937; padding: 10px; margin: 10px 0; border-radius: 5px;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <strong>JavaScript</strong>
+                                <span>90%</span>
+                            </div>
+                            <div style="background: #374151; height: 8px; border-radius: 4px; margin-top: 5px;">
+                                <div style="background: #a78bfa; height: 100%; width: 90%; border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        <div style="background: #1f2937; padding: 10px; margin: 10px 0; border-radius: 5px;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <strong>React</strong>
+                                <span>85%</span>
+                            </div>
+                            <div style="background: #374151; height: 8px; border-radius: 4px; margin-top: 5px;">
+                                <div style="background: #a78bfa; height: 100%; width: 85%; border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <h3 style="color: #a78bfa; border-bottom: 2px solid #a78bfa; padding-bottom: 8px;">CONTACT</h3>
+                        <div>Email: john.doe@example.com</div>
+                        <div>Phone: +1 (555) 123-4567</div>
+                        <div>Location: San Francisco, CA</div>
+                    </div>
+                </div>
+            `;
+
+            const tempContainer = document.createElement('div');
+            tempContainer.innerHTML = content;
+            tempContainer.style.position = 'absolute';
+            tempContainer.style.top = '-9999px';
+            document.body.appendChild(tempContainer);
+
+            const opt = {
+                margin: 10,
+                filename: 'test-portfolio.pdf',
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: { scale: 2, backgroundColor: '#111827' },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf()
+                .from(tempContainer)
+                .set(opt)
+                .save()
+                .then(() => {
+                    resultDiv.innerHTML = '✅ PDF generated successfully! Check your downloads folder.';
+                    document.body.removeChild(tempContainer);
+                })
+                .catch((err) => {
+                    resultDiv.innerHTML = '❌ Error generating PDF: ' + err.message;
+                    console.error('PDF generation error:', err);
+                    document.body.removeChild(tempContainer);
+                });
+        }
+    </script>
+</body>
+</html>

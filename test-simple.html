@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PDF Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div id="test">Test Content</div>
+    <button onclick="html2pdf().from(document.getElementById('test')).save()">Test PDF</button>
+</body>
+</html>
